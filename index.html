@@ -1,0 +1,190 @@
+
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>مولد الباركود — نسخة HTML/CSS/JS</title>
+    <link rel="stylesheet" href="./styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+  <!-- QR generator (QRious) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <!-- PDF.js for rendering PDF previews -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="brand">
+          <div class="logo">🔳</div>
+          <h1>مولد الباركود</h1>
+        </div>
+        <nav class="nav">
+          <button data-page="PDF" class="nav-btn active">ملف PDF إلى باركود</button>
+          <button data-page="Image" class="nav-btn">صورة إلى باركود</button>
+          <button data-page="Video" class="nav-btn">فيديو إلى باركود</button>
+          <button data-page="URL" class="nav-btn">رابط إلى باركود</button>
+          <button data-page="Privacy" class="nav-btn">صفحة الخصوصية</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- PDF Page -->
+      <section id="page-PDF" class="page">
+        <h2>تحويل ملف PDF إلى باركود</h2>
+        <p>ارفع ملف PDF الخاص بك لإنشاء باركود فوري له (هذا المثال لا يرفع الملف فعليًا).</p>
+        <div class="card">
+          <label class="file-drop" id="pdf-drop">
+            <input type="file" id="pdf-file" accept="application/pdf">
+            <div class="drop-inner">
+              <div class="icon">📄</div>
+              <div class="text">انقر للتحميل أو اسحب وأفلت ملف PDF هنا</div>
+              <div class="hint">PDF (حجم أقصى 10 ميجابايت)</div>
+            </div>
+            <canvas id="pdf-preview-canvas" width="300" height="400" style="margin-top:12px;display:none;border-radius:8px;border:1px solid #eef2e9"></canvas>
+            <div id="pdf-loader" class="loader" style="display:none;margin-top:12px;align-items:center;justify-content:center;gap:10px">
+              <div class="spinner" aria-hidden="true"></div>
+              <div class="loader-text">جارٍ المعالجة...</div>
+            </div>
+            <div id="pdf-skeleton" class="pdf-skeleton" style="display:none;margin-top:12px">
+              <div class="rect"></div>
+            </div>
+          </label>
+
+          <div class="captcha-row">
+            <div class="captcha" id="pdf-captcha"></div>
+            <input type="number" id="pdf-captcha-input" placeholder="أدخل الإجابة">
+            <button id="pdf-refresh" class="btn small">تحديث</button>
+          </div>
+
+          <div class="actions">
+            <button id="pdf-generate" class="btn primary">إنشاء الباركود</button>
+            <div id="pdf-error" class="error"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Image Page -->
+      <section id="page-Image" class="page hidden">
+        <h2>تحويل صورة إلى باركود</h2>
+        <p>ارفع صورتك (JPG, PNG, GIF) لإنشاء باركود لها.</p>
+        <div class="card">
+          <label class="file-drop" id="img-drop">
+            <input type="file" id="img-file" accept="image/*">
+            <div class="drop-inner">
+              <div class="icon">🖼️</div>
+              <div class="text">انقر للتحميل أو اسحب وأفلت صورة هنا</div>
+              <div class="hint">JPG, PNG, GIF (حجم أقصى 5 ميجابايت)</div>
+            </div>
+          </label>
+
+          <div class="captcha-row">
+            <div class="captcha" id="img-captcha"></div>
+            <input type="number" id="img-captcha-input" placeholder="أدخل الإجابة">
+            <button id="img-refresh" class="btn small">تحديث</button>
+          </div>
+
+          <div class="actions">
+            <button id="img-generate" class="btn primary">إنشاء الباركود</button>
+            <div id="img-error" class="error"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Video Page -->
+      <section id="page-Video" class="page hidden">
+        <h2>تحويل فيديو إلى باركود</h2>
+        <p>ارفع مقطع الفيديو الخاص بك (MP4) لإنشاء باركود له.</p>
+        <div class="card">
+          <label class="file-drop" id="video-drop">
+            <input type="file" id="video-file" accept="video/mp4">
+            <div class="drop-inner">
+              <div class="icon">🎬</div>
+              <div class="text">انقر للتحميل أو اسحب وأفلت فيديو هنا</div>
+              <div class="hint">MP4 (حجم أقصى 50 ميجابايت)</div>
+            </div>
+            <video id="video-preview" controls style="max-width:320px;display:none;margin-top:12px;border-radius:8px;border:1px solid #eef2e9;background:#000"></video>
+          </label>
+
+          <div class="captcha-row">
+            <div class="captcha" id="video-captcha"></div>
+            <input type="number" id="video-captcha-input" placeholder="أدخل الإجابة">
+            <button id="video-refresh" class="btn small">تحديث</button>
+          </div>
+
+          <div class="actions">
+            <button id="video-generate" class="btn primary">إنشاء الباركود</button>
+            <div id="video-error" class="error"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- URL Page -->
+      <section id="page-URL" class="page hidden">
+        <h2>تحويل رابط إلى باركود</h2>
+        <p>أدخل أي رابط إلكتروني لإنشاء باركود يمكن مسحه ضوئيًا.</p>
+        <div class="card">
+          <label class="label">أدخل الرابط</label>
+          <input type="url" id="url-input" class="full" placeholder="https://example.com">
+
+          <div class="captcha-row">
+            <div class="captcha" id="url-captcha"></div>
+            <input type="number" id="url-captcha-input" placeholder="أدخل الإجابة">
+            <button id="url-refresh" class="btn small">تحديث</button>
+          </div>
+
+          <div class="actions">
+            <button id="url-generate" class="btn primary">إنشاء الباركود</button>
+            <div id="url-error" class="error"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Privacy Page -->
+      <section id="page-Privacy" class="page hidden">
+        <h2>سياسة الخصوصية (مبسطة)</h2>
+        <div class="card">
+          <p>هذا التطبيق يعمل محليًا في المتصفح في هذه النسخة. الملفات لا تُرفع إلى خوادم.</p>
+        </div>
+      </section>
+
+      <!-- Barcode display area -->
+      <section id="barcode-area" class="page hidden">
+        <h2>تم إنشاء الباركود بنجاح!</h2>
+        <div class="card barcode-card">
+          <canvas id="qr-canvas" width="256" height="256"></canvas>
+          <div class="barcode-actions">
+            <button id="download-btn" class="btn primary">تحميل الباركود</button>
+            <button id="copy-qr-btn" class="btn" aria-label="نسخ الباركود إلى الحافظة" title="نسخ الباركود إلى الحافظة">
+              <span class="btn-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16 1H4a2 2 0 0 0-2 2v12" stroke="#0f172a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="5" width="13" height="13" rx="2" stroke="#0f172a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <span class="btn-label">نسخ للوحة</span>
+            </button>
+            <a id="whatsapp-share" class="btn">واتساب</a>
+            <a id="telegram-share" class="btn">تيليغرام</a>
+            <a id="twitter-share" class="btn">تويتر</a>
+          </div>
+          <div id="generated-url" class="muted"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div style="display:flex;gap:12px;align-items:center;justify-content:center;flex-direction:column;">
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button id="run-tests-btn" class="btn">تشغيل الاختبارات الذاتية</button>
+            <button id="export-tests-btn" class="btn" disabled>تصدير النتائج (JSON)</button>
+            <div id="test-status" class="muted"></div>
+          </div>
+          <div id="test-results" style="max-width:700px;width:100%;margin-top:8px;padding:8px;background:#fff;border-radius:8px;display:none"></div>
+        </div>
+        <div style="margin-top:12px;text-align:center">© 2025 — نسخة HTML/CSS/JS</div>
+      </div>
+    </footer>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
